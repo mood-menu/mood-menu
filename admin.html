@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>تحكم مود</title>
+    <meta
+      name="claude:search"
+      content="لوحة تحكم بالعربي لمنيو كافيه مود: تعديل الأسعار والأصناف والصور وقفل المنتجات."
+    >
+    <link
+      href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Alexandria:wght@400;600&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="style.css">
+    <style>
+      body {
+        background: var(--bg);
+      }
+
+      main {
+        border-radius: 0;
+        padding-bottom: 110px;
+      }
+
+      input,
+      select {
+        border: 1px solid #17483a33;
+        border-radius: 10px;
+        padding: 7px;
+        background: #fff;
+        color: var(--ink);
+        min-width: 0;
+      }
+
+      input[type="number"] {
+        width: 80px;
+      }
+
+      input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #17483a1f;
+      }
+
+      .row .n {
+        flex: 1;
+        min-width: 130px;
+      }
+
+      .row img {
+        width: 48px;
+        height: 60px;
+        object-fit: contain;
+      }
+
+      .red {
+        background: #b3261e;
+      }
+
+      .lite {
+        background: #e6ede9;
+        color: var(--g);
+      }
+
+      details {
+        width: 100%;
+      }
+
+      details label {
+        display: inline-flex;
+        gap: 4px;
+        margin-inline-end: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="w" id="app"></div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="data.js"></script>
+    <script src="common.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
