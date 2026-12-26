@@ -222,15 +222,6 @@ h3 {
   color: var(--g);
 }
 
-.add {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 20px;
-  flex: none;
-}
-
 .off {
   opacity: 0.45;
 }
@@ -330,11 +321,6 @@ label span {
   color: var(--ink);
   text-align: right;
   box-shadow: 0 8px 22px #17483a1f;
-}
-
-.product:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 3px;
 }
 
 .product-image {
