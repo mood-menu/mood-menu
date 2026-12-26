@@ -9,7 +9,7 @@ async function start() {
   }
 
   try {
-    D = await loadMenu();
+    D = await loadMenu({ fresh: true });
     draw();
   } catch (e) {
     $("#app").innerHTML = `<p role="alert">تعذر تحميل المنيو: ${esc(e.message)}. لم يتم تحميل بيانات افتراضية لتجنب حفظها فوق بياناتك.</p>`;
@@ -51,20 +51,63 @@ addEventListener("change", async (e) => {
   } else if (d.img && t.files[0]) {
     const f = t.files[0];
 
-    if (live) {
-      const name = Date.now() + "." + f.name.split(".").pop();
-      const { error } = await db.storage.from("images").upload(name, f);
-      if (error) return alert(error.message);
+    try {
+      if (!f.type.startsWith("image/")) throw Error("اختار ملف صورة.");
+      if (f.size > 15 * 1024 * 1024)
+        throw Error("حجم الصورة أكبر من 15 ميجابايت.");
 
-      get(d.img).img = db.storage.from("images").getPublicUrl(name).data.publicUrl;
+      const image = await createImageBitmap(f);
+      const scale = Math.min(1, 900 / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      const context = canvas.getContext("2d");
+      if (!context) throw Error("المتصفح لم يتمكن من تجهيز الصورة.");
+      context.imageSmoothingQuality = "high";
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      image.close();
+
+      const compressed = await new Promise((resolve, reject) =>
+        canvas.toBlob(
+          (blob) =>
+            blob
+              ? resolve(blob)
+              : reject(Error("فشل ضغط الصورة. جرّب صورة بصيغة مختلفة.")),
+          "image/webp",
+          0.82,
+        ),
+      );
+
+      if (live) {
+        const parts = d.img.split(".");
+        const target = get(d.img);
+        const name =
+          parts[0] === "top"
+            ? `top/${parts[1]}`
+            : `products/${parts[1]}-${target.id}`;
+        const { error } = await db.storage
+          .from("images")
+          .upload(name, compressed, {
+            contentType: compressed.type,
+            upsert: true,
+          });
+        if (error) throw Error(error.message);
+
+        get(d.img).img = db.storage.from("images").getPublicUrl(name).data.publicUrl;
+      } else {
+        get(d.img).img = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(Error("فشل قراءة الصورة."));
+          reader.readAsDataURL(compressed);
+        });
+      }
+
       draw();
-    } else {
-      const r = new FileReader();
-      r.onload = () => {
-        get(d.img).img = r.result;
-        draw();
-      };
-      r.readAsDataURL(f);
+    } catch (e) {
+      alert(`تعذر تجهيز أو رفع الصورة: ${e.message}`);
+    } finally {
+      t.value = "";
     }
   }
 });
@@ -92,6 +135,7 @@ addEventListener("click", async (e) => {
           .upsert({ id: 1, data: D })
           .select();
         if (error || !data.length) throw 0;
+        cacheMenu(D);
       } else {
         localStorage.setItem("mood", JSON.stringify(D));
       }

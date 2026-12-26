@@ -65,7 +65,6 @@ header img {
 h1 {
   font: 700 clamp(2rem, 9vw, 3.6rem) / 1.4 "Reem Kufi", Tahoma;
   margin-top: 12px;
-  animation: show 1.4s 1.4s both;
 }
 
 header p {
@@ -149,12 +148,22 @@ main {
   position: relative;
   background: var(--bg);
   border-radius: 36px 36px 0 0;
-  padding: 16px 14px 110px;
+  padding: 16px 14px 24px;
 }
 
 .w {
-  max-width: 500px;
+  max-width: 1100px;
   margin: auto;
+}
+
+.menu-status {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-inline-start: 4px solid var(--gold);
+  border-radius: 10px;
+  background: #fff1d2;
+  color: var(--ink);
+  font-size: 0.9rem;
 }
 
 nav {
@@ -299,6 +308,12 @@ label span {
     --p: 1 !important;
   }
 
+  .product {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
   header img,
   h1,
   header p {
@@ -312,51 +327,117 @@ label span {
 
 .fg {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
   margin-bottom: 12px;
 }
 
 figure {
-  background: linear-gradient(#fff, #e4ede8);
-  border-radius: 120px 120px 22px 22px;
-  padding: 18px 8px 12px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 10px;
+  box-shadow: 0 5px 16px #17483a17;
+}
+
+.product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: right;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 420ms ease,
+    transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.product.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.product.off.is-visible {
+  opacity: 0.45;
+}
+
+.product-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(104px, 36vw, 152px);
+  height: clamp(104px, 36vw, 152px);
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #f3f6f3, #e4ede8);
+  color: #718078;
+  font-size: 0.72rem;
   text-align: center;
-  box-shadow: 0 8px 22px #17483a1f;
 }
 
-figure:only-child {
-  grid-column: 1 / -1;
-  width: 62%;
-  justify-self: center;
-}
-
-figure img {
-  display: block;
+.product-image img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 200px;
+  height: 100%;
   object-fit: contain;
-  object-position: bottom;
-  filter: drop-shadow(0 10px 8px #0005);
+  object-position: center;
+  filter: drop-shadow(0 8px 7px #0003);
+}
+
+.product-image .image-unavailable {
+  padding: 8px;
+}
+
+.s .image-unavailable {
+  flex: none;
+  width: clamp(56px, 18vw, 76px);
+  text-align: center;
+  font-size: 0.72rem;
 }
 
 figcaption {
-  font-weight: 600;
-  font-size: 0.85rem;
-  margin-top: 10px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.95rem;
+}
+
+figcaption span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 figcaption b {
-  display: block;
+  flex: none;
   color: var(--g);
-  font-size: 1.15rem;
+  font-size: 1rem;
 }
 
-figure .add {
-  margin-top: 6px;
+.product .add {
+  min-width: 54px;
+  height: 40px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.85rem;
 }
 
 .s img {
   max-height: 52%;
   filter: drop-shadow(0 30px 30px #0008);
+}
+
+@media (min-width: 820px) {
+  .fg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
 }
