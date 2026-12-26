@@ -65,6 +65,7 @@ header img {
 h1 {
   font: 700 clamp(2rem, 9vw, 3.6rem) / 1.4 "Reem Kufi", Tahoma;
   margin-top: 12px;
+  animation: show 1.4s 1.4s both;
 }
 
 header p {
@@ -148,22 +149,12 @@ main {
   position: relative;
   background: var(--bg);
   border-radius: 36px 36px 0 0;
-  padding: 16px 14px 24px;
+  padding: 16px 14px 110px;
 }
 
 .w {
-  max-width: 1100px;
+  max-width: 1500px;
   margin: auto;
-}
-
-.menu-status {
-  margin-bottom: 16px;
-  padding: 12px 14px;
-  border-inline-start: 4px solid var(--gold);
-  border-radius: 10px;
-  background: #fff1d2;
-  color: var(--ink);
-  font-size: 0.9rem;
 }
 
 nav {
@@ -304,10 +295,8 @@ label span {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .product {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .s {
+    --p: 1 !important;
   }
 
   header img,
@@ -323,107 +312,94 @@ label span {
 
 .fg {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
   margin-bottom: 12px;
 }
 
-figure {
-  background: var(--card);
-  border-radius: 20px;
-  padding: 10px;
-  box-shadow: 0 5px 16px #17483a17;
-}
-
 .product {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  height: 230px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 16px;
+  border-radius: 36px;
+  background: var(--card);
+  color: var(--ink);
   text-align: right;
+  box-shadow: 0 8px 22px #17483a1f;
 }
 
-.product.off {
-  opacity: 0.45;
+.product:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
 }
 
 .product-image {
-  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  height: 100%;
   display: grid;
   place-items: center;
-  flex: none;
-  width: clamp(104px, 36vw, 152px);
-  height: clamp(104px, 36vw, 152px);
   overflow: hidden;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #f3f6f3, #e4ede8);
-  color: #718078;
-  font-size: 0.72rem;
-  text-align: center;
+  border-radius: 24px;
+  background: linear-gradient(#f1f4f1, #e4ede8);
+  color: #78877f;
+  font-size: clamp(0.9rem, 2vw, 1.25rem);
 }
 
 .product-image img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
   object-fit: contain;
-  object-position: center;
-  filter: drop-shadow(0 8px 7px #0003);
+  filter: drop-shadow(0 10px 8px #0005);
 }
 
-.product-image .image-unavailable {
-  padding: 8px;
-}
-
-.s .image-unavailable {
-  flex: none;
-  width: clamp(56px, 18vw, 76px);
-  text-align: center;
-  font-size: 0.72rem;
-}
-
-figcaption {
-  flex: 1;
+.product-copy {
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   justify-content: center;
-  gap: 5px;
-  font-size: 0.95rem;
+  gap: 8px;
+  font-size: clamp(1rem, 2.5vw, 1.6rem);
+  overflow-wrap: anywhere;
 }
 
-figcaption span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-figcaption b {
-  flex: none;
+.product-copy b {
   color: var(--g);
-  font-size: 1rem;
+  font-size: 1.1em;
 }
 
-.product .add {
-  min-width: 54px;
-  height: 40px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  font-size: 0.85rem;
+.product-copy small {
+  color: #78877f;
+}
+
+@media (max-width: 600px) {
+  .fg {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .product {
+    height: 190px;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 28px;
+  }
+
+  .product-image {
+    border-radius: 20px;
+  }
 }
 
 .s img {
   max-height: 52%;
   filter: drop-shadow(0 30px 30px #0008);
-}
-
-@media (min-width: 820px) {
-  .fg {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
 }
