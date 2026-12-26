@@ -27,12 +27,26 @@ function draw() {
   const y = scrollY;
 
   $("#app").innerHTML = `<h2>لوحة تحكم مود</h2>${live ? "" : '<p><b>وضع تجربة:</b> الحفظ على الجهاز ده بس لحد ما تربط Supabase.</p>'}
+<p><button class="lite" data-a="import">استيراد المنيو بالكامل من ملف البيانات</button></p><p id="status" role="status"></p>
 <h3>صور الواجهة</h3><div class="box">${D.top.map((t, k) => `<div class="row">${tools("top." + k, t)}<input data-f="top.${k}.mood" value="${esc(t.mood)}"><input type="color" data-f="top.${k}.color" value="${esc(t.color)}"></div>`).join("")}</div>
 <h3>أسعار الإكسترا</h3><div class="box">${D.extras.map(([n, p], k) => `<div class="row"><span class="n">${esc(n)}</span><input type="number" min="0" data-f="extras.${k}.1" value="${+p}"></div>`).join("")}</div>
 ${D.cats.map((c, a) => `<h3>${esc(c.name)}</h3><div class="box"><div class="row">اسم القسم <input class="n" data-f="cats.${a}.name" value="${esc(c.name)}"></div>${c.items.map((i, b) => `<div class="row">${tools(`cats.${a}.items.${b}`, i)}<button class="lite" data-a="up" data-c="${a}" data-i="${b}">▲ طلّعه</button><button class="red" data-a="del" data-c="${a}" data-i="${b}">حذف</button></div>`).join("")}<div class="row"><button data-a="add" data-c="${a}">+ صنف جديد</button></div></div>`).join("")}
 <p><button class="lite" data-a="cat">+ قسم جديد</button></p><button class="bar" data-a="save">حفظ التعديلات</button>`;
 
   scrollTo(0, y);
+}
+
+async function saveMenu() {
+  if (live) {
+    const { data, error } = await db
+      .from("menu")
+      .upsert({ id: 1, data: D })
+      .select();
+    if (error) throw error;
+    if (!data.length) throw Error("لم يتم حفظ المنيو في قاعدة البيانات");
+  } else {
+    localStorage.setItem("mood", JSON.stringify(D));
+  }
 }
 
 addEventListener("change", async (e) => {
@@ -86,21 +100,26 @@ addEventListener("click", async (e) => {
 
   if (a === "save") {
     try {
-      if (live) {
-        const { data, error } = await db
-          .from("menu")
-          .upsert({ id: 1, data: D })
-          .select();
-        if (error || !data.length) throw 0;
-      } else {
-        localStorage.setItem("mood", JSON.stringify(D));
-      }
-
-      b.textContent = "اتحفظ ✓";
+      await saveMenu();
+      $("#status").textContent = "اتحفظت التعديلات ✓";
     } catch (x) {
-      b.textContent = "الحفظ فشل، جرّب تاني";
+      $("#status").textContent = `فشل الحفظ: ${x.message || x}`;
     }
 
+    return;
+  }
+
+  if (a === "import") {
+    if (!confirm("سيتم استبدال المنيو الحالي بالكامل بالبيانات الموجودة في data.js. هل تريد المتابعة؟")) return;
+
+    D = structuredClone(DEFAULT);
+    draw();
+    try {
+      await saveMenu();
+      $("#status").textContent = "تم استيراد المنيو بالكامل وحفظه ✓";
+    } catch (x) {
+      $("#status").textContent = `تم تحميل بيانات الملف لكن فشل حفظها: ${x.message || x}`;
+    }
     return;
   }
 
