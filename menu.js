@@ -36,13 +36,3 @@ function scroll() {
 }
 
 addEventListener("scroll", scroll, { passive: true });
-
-const visits = $("#visits");
-recordVisit()
-  .then((count) => {
-    visits.textContent = `عدد زيارات المنيو: ${count}`;
-  })
-  .catch((e) => {
-    console.error(e);
-    visits.textContent = "عداد الزيارات غير متاح حاليًا.";
-  });

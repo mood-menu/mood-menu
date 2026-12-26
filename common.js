@@ -29,31 +29,3 @@ async function loadMenu() {
 
   return structuredClone(DEFAULT);
 }
-
-async function recordVisit() {
-  if (!live) {
-    throw Error("عداد الزيارات يحتاج إعداد Supabase.");
-  }
-
-  const response = await fetch(CFG.url + "/rest/v1/rpc/increment_visits", {
-    method: "POST",
-    headers: {
-      apikey: CFG.key,
-      Authorization: `Bearer ${CFG.key}`,
-      "Content-Type": "application/json",
-    },
-    body: "{}",
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw Error(`تعذر تحديث عداد الزيارات (HTTP ${response.status})`);
-  }
-
-  const visits = await response.json();
-  if (!Number.isSafeInteger(visits) || visits < 1) {
-    throw Error("استجابة عداد الزيارات غير صالحة.");
-  }
-
-  return visits;
-}

@@ -242,12 +242,6 @@ footer a {
   text-decoration: none;
 }
 
-footer .visit-count {
-  margin-top: 10px;
-  color: var(--g);
-  font-weight: 600;
-}
-
 .bar {
   position: fixed;
   inset-inline: 16px;
