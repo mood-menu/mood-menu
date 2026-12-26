@@ -3,16 +3,20 @@ const fig = (i) =>
 
 loadMenu()
   .then((d) => {
+    const cats = d.cats
+      .map((c) => ({ ...c, items: c.items.filter((i) => !i.off) }))
+      .filter((c) => c.items.length);
+
     $("#top").innerHTML = d.top
       .map((t) => `<section class="s" style="--c:${esc(t.color)}"><b>${esc(t.mood)}</b>${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy" decoding="async">` : ""}<h2>${esc(t.name)}</h2><p>${+t.price} جنيه</p>${t.off ? "<p>مش متاح دلوقتي</p>" : ""}</section>`)
       .join("");
 
-    $("nav").innerHTML = d.cats
+    $("nav").innerHTML = cats
       .map((c, k) => `<a href="#k${k}">${esc(c.name)}</a>`)
       .join("");
 
     $("#list").innerHTML =
-      d.cats
+      cats
         .map(
           (c, k) =>
             `<h3 id="k${k}">${esc(c.name)}</h3><div class="fg">${c.items.map(fig).join("")}</div>`,
