@@ -304,10 +304,6 @@ label span {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .s {
-    --p: 1 !important;
-  }
-
   .product {
     opacity: 1;
     transform: none;
