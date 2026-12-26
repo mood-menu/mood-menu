@@ -20,6 +20,7 @@ loadMenu()
     $("#top").innerHTML = d.top
       .map((t) => `<section class="s" style="--c:${esc(t.color)}"><b>${esc(t.mood)}</b>${t.img ? `<img data-src="${esc(t.img)}" alt="${esc(t.name)}" decoding="async">` : ""}<h2>${esc(t.name)}</h2><p>${+t.price} جنيه</p>${t.off ? "<p>مش متاح دلوقتي</p>" : ""}</section>`)
       .join("");
+    scroll();
 
     $("nav").innerHTML = d.cats
       .map((c, k) => `<a href="#k${k}">${esc(c.name)}</a>`)
@@ -47,3 +48,14 @@ loadMenu()
   .catch((e) => {
     $("#list").innerHTML = `<div class="box" role="alert">تعذر تحميل المنيو: ${esc(e.message)}. حاول تحديث الصفحة.</div>`;
   });
+
+function scroll() {
+  document.querySelectorAll(".s").forEach((s) =>
+    s.style.setProperty(
+      "--p",
+      Math.min(1, Math.max(0, 1 - s.getBoundingClientRect().top / innerHeight)),
+    ),
+  );
+}
+
+addEventListener("scroll", scroll, { passive: true });
