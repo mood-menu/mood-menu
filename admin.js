@@ -38,10 +38,28 @@ ${D.cats.map((c, a) => `<h3>${esc(c.name)}</h3><div class="box"><div class="row"
 
 async function saveMenu() {
   if (live) {
-    const { data, error } = await db
-      .from("menu")
-      .upsert({ id: 1, data: D })
-      .select();
+    const save = () =>
+      db.from("menu").upsert({ id: 1, data: D }).select();
+    let result = await save();
+    let { data, error } = result;
+
+    if (error && (result.status === 401 || error.status === 401)) {
+      const refreshed = await db.auth.refreshSession();
+      if (refreshed.error || !refreshed.data.session) {
+        const signedOut = await db.auth.signOut();
+        if (signedOut.error) {
+          throw Error(`انتهت الجلسة وتعذر تسجيل الخروج: ${signedOut.error.message}`);
+        }
+
+        const expired = Error("انتهت جلسة المدير. سجل الدخول مرة أخرى.");
+        expired.authExpired = true;
+        throw expired;
+      }
+
+      result = await save();
+      ({ data, error } = result);
+    }
+
     if (error) throw error;
     if (!data.length) throw Error("لم يتم حفظ المنيو في قاعدة البيانات");
   } else {
@@ -103,7 +121,12 @@ addEventListener("click", async (e) => {
       await saveMenu();
       $("#status").textContent = "اتحفظت التعديلات ✓";
     } catch (x) {
-      $("#status").textContent = `فشل الحفظ: ${x.message || x}`;
+      if (x.authExpired) {
+        await start();
+        $("#msg").textContent = x.message;
+      } else {
+        $("#status").textContent = `فشل الحفظ: ${x.message || x}`;
+      }
     }
 
     return;
