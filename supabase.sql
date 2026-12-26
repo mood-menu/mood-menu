@@ -10,6 +10,33 @@ grant usage on schema public to anon, authenticated;
 grant select on table public.menu to anon, authenticated;
 grant insert, update, delete on table public.menu to authenticated;
 
+create table if not exists public.site_stats (
+  id smallint primary key check (id = 1),
+  visits bigint not null default 0
+);
+
+insert into public.site_stats (id, visits)
+values (1, 0)
+on conflict (id) do nothing;
+
+alter table public.site_stats enable row level security;
+revoke all on table public.site_stats from anon, authenticated;
+
+create or replace function public.increment_visits()
+returns bigint
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.site_stats
+  set visits = visits + 1
+  where id = 1
+  returning visits;
+$$;
+
+revoke all on function public.increment_visits() from public;
+grant execute on function public.increment_visits() to anon, authenticated;
+
 drop policy if exists "read" on public.menu;
 create policy "read" on public.menu
   for select

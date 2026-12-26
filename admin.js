@@ -29,7 +29,7 @@ function draw() {
   $("#app").innerHTML = `<h2>لوحة تحكم مود</h2>${live ? "" : '<p><b>وضع تجربة:</b> الحفظ على الجهاز ده بس لحد ما تربط Supabase.</p>'}
 <h3>صور الواجهة</h3><div class="box">${D.top.map((t, k) => `<div class="row">${tools("top." + k, t)}<input data-f="top.${k}.mood" value="${esc(t.mood)}"><input type="color" data-f="top.${k}.color" value="${esc(t.color)}"></div>`).join("")}</div>
 <h3>أسعار الإكسترا</h3><div class="box">${D.extras.map(([n, p], k) => `<div class="row"><span class="n">${esc(n)}</span><input type="number" min="0" data-f="extras.${k}.1" value="${+p}"></div>`).join("")}</div>
-${D.cats.map((c, a) => `<h3>${esc(c.name)}</h3><div class="box">${c.items.map((i, b) => `<div class="row">${tools(`cats.${a}.items.${b}`, i)}<button class="red" data-a="del" data-c="${a}" data-i="${b}">حذف</button></div>`).join("")}<div class="row"><button data-a="add" data-c="${a}">+ صنف جديد</button></div></div>`).join("")}
+${D.cats.map((c, a) => `<h3>${esc(c.name)}</h3><div class="box"><div class="row">اسم القسم <input class="n" data-f="cats.${a}.name" value="${esc(c.name)}"></div>${c.items.map((i, b) => `<div class="row">${tools(`cats.${a}.items.${b}`, i)}<button class="lite" data-a="up" data-c="${a}" data-i="${b}">▲ طلّعه</button><button class="red" data-a="del" data-c="${a}" data-i="${b}">حذف</button></div>`).join("")}<div class="row"><button data-a="add" data-c="${a}">+ صنف جديد</button></div></div>`).join("")}
 <p><button class="lite" data-a="cat">+ قسم جديد</button></p><button class="bar" data-a="save">حفظ التعديلات</button>`;
 
   scrollTo(0, y);
@@ -49,7 +49,7 @@ addEventListener("change", async (e) => {
     o.x = (o.x || []).filter((n) => n !== t.value);
     if (t.checked) o.x.push(t.value);
   } else if (d.img && t.files[0]) {
-    const f = t.files[0];
+    const f = await shrink(t.files[0]);
 
     if (live) {
       const name = Date.now() + "." + f.name.split(".").pop();
@@ -104,6 +104,11 @@ addEventListener("click", async (e) => {
     return;
   }
 
+  if (a === "up" && +i > 0) {
+    const l = D.cats[c].items;
+    [l[i - 1], l[+i]] = [l[+i], l[i - 1]];
+  }
+
   if (a === "noimg") get(path).img = "";
 
   if (a === "del") {
@@ -132,3 +137,15 @@ addEventListener("click", async (e) => {
 });
 
 start();
+
+// تصغير الصورة قبل الرفع بنفس مقاس باقي الصور
+async function shrink(file) {
+  const im = await createImageBitmap(file);
+  const c = document.createElement("canvas");
+  c.width = 400;
+  c.height = 533;
+  const s = Math.max(400 / im.width, 533 / im.height);
+  c.getContext("2d").drawImage(im, (400 - im.width * s) / 2, (533 - im.height * s) / 2, im.width * s, im.height * s);
+  const blob = await new Promise((r) => c.toBlob(r, "image/webp", 0.7));
+  return new File([blob], "photo." + blob.type.split("/")[1], { type: blob.type });
+}

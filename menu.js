@@ -1,10 +1,10 @@
 const fig = (i) =>
-  `<article class="product ${i.off ? "off" : ""}"><span class="product-image">${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : "<span>الصورة قريبًا</span>"}</span><span class="product-copy"><span>${esc(i.n)}</span><b>${+i.p} ج</b>${i.off ? "<small>مش متاح</small>" : ""}</span></article>`;
+  `<article class="product ${i.off ? "off" : ""}"><span class="product-image">${i.img ? `<img src="${esc(i.img)}" alt="" width="400" height="533" fetchpriority="low" decoding="async">` : "<span>الصورة قريبًا</span>"}</span><span class="product-copy"><span>${esc(i.n)}</span><b>${+i.p} ج</b>${i.off ? "<small>مش متاح</small>" : ""}</span></article>`;
 
 loadMenu()
   .then((d) => {
     $("#top").innerHTML = d.top
-      .map((t) => `<section class="s" style="--c:${esc(t.color)}"><b>${esc(t.mood)}</b>${t.img ? `<img src="${esc(t.img)}" alt="">` : ""}<h2>${esc(t.name)}</h2><p>${+t.price} جنيه</p>${t.off ? "<p>مش متاح دلوقتي</p>" : ""}</section>`)
+      .map((t) => `<section class="s" style="--c:${esc(t.color)}"><b>${esc(t.mood)}</b>${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy" decoding="async">` : ""}<h2>${esc(t.name)}</h2><p>${+t.price} جنيه</p>${t.off ? "<p>مش متاح دلوقتي</p>" : ""}</section>`)
       .join("");
 
     $("nav").innerHTML = d.cats
@@ -36,3 +36,13 @@ function scroll() {
 }
 
 addEventListener("scroll", scroll, { passive: true });
+
+const visits = $("#visits");
+recordVisit()
+  .then((count) => {
+    visits.textContent = `عدد زيارات المنيو: ${count}`;
+  })
+  .catch((e) => {
+    console.error(e);
+    visits.textContent = "عداد الزيارات غير متاح حاليًا.";
+  });

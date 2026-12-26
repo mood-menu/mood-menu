@@ -4,7 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>منيو مود</title>
-    <meta name="claude:search" content="منيو رقمي بالعربي لكافيه ومطعم مود بالأسعار، مع إضافات اختيارية وإجمالي للطلب.">
+    <meta name="claude:search" content="منيو رقمي بالعربي لكافيه ومطعم مود بالأسعار والإضافات المتاحة.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="image" href="images/0.webp">
     <link
       href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Alexandria:wght@400;600&display=swap"
       rel="stylesheet"
@@ -13,7 +16,7 @@
   </head>
   <body>
     <header>
-      <img src="images/0.webp" alt="MOOD">
+      <img src="images/0.webp" alt="MOOD" fetchpriority="high" decoding="async">
       <h1>مودك إيه النهارده؟</h1>
       <p>اسحب لفوق</p>
     </header>
@@ -31,6 +34,7 @@
           <a href="https://www.facebook.com/share/1BmzaY5VK9/">فيسبوك</a>
           <a href="https://www.tiktok.com/@moodresto_">تيك توك</a>
           <a href="https://wa.me/201153174433">واتساب</a>
+          <p id="visits" class="visit-count" role="status" aria-live="polite">جاري تحميل عدد الزيارات...</p>
         </footer>
       </div>
     </main>
